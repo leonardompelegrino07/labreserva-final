@@ -46,13 +46,45 @@ public final class LabService {
     }
 
     public List<Reserva> reservar(Sessao autor,Pedido pedido,int semanas,boolean recorrente) {
+        if(recorrente && autor.perfil()==Perfil.ALUNO) throw new Falha(403,"Recorrência restrita a professor e administrador");
+        if(recorrente && (semanas<2 || semanas>8)) throw new Falha(422,"Use de 2 a 8 semanas");
         validar(new ReservaValidator().validar(pedido));
         return executar(true,c->{
             var lab=labs.porId(c,pedido.laboratorioId(),true);
             if(lab==null) throw new Falha(404,"Laboratório não encontrado");
-            if(reservas.conflito(c,pedido,0,false)) throw new Falha(409,"conflito de horário");
-            var status=autor.perfil()==Perfil.ALUNO?Status.PENDENTE:Status.CONFIRMADA;
-            return List.of(reservas.inserir(c,new Reserva(0,autor.id(),pedido,status,null)));
+            var agora=LocalDateTime.now(relogio);
+            boolean aluno=autor.perfil()==Perfil.ALUNO;
+            if(aluno) {
+                usuarios.bloquear(c,autor.id());
+                if(reservas.futuras(c,autor.id(),agora)>=2) throw new Falha(422,"Limite de duas reservas futuras ativas");
+            }
+            List<String> erros=new ArrayList<>();
+            List<Pedido> ocorrencias=new ArrayList<>();
+            boolean conflito=false;
+            boolean regra=false;
+            for(int i=0;i<(recorrente?semanas:1);i++) {
+                var data=pedido.data().plusWeeks(i);
+                var p=new Pedido(lab.id(),data,pedido.inicio(),pedido.fim(),pedido.participantes(),pedido.finalidade().strip());
+                List<String> motivos=new ArrayList<>();
+                if(data.getDayOfWeek().getValue()>5) motivos.add("dia fora do funcionamento");
+                if(!LocalDateTime.of(data,p.inicio()).isAfter(agora) || data.isAfter(agora.toLocalDate().plusDays(30)))
+                    motivos.add("data fora da antecedência permitida");
+                if(!lab.ativo() || p.participantes()>lab.capacidade()) motivos.add("laboratório inativo ou capacidade excedida");
+                if(Duration.between(p.inicio(),p.fim()).toHours()>(aluno?2:4)) motivos.add("duração excedida");
+                regra|=!motivos.isEmpty();
+                if(reservas.conflito(c,p,0,false)) {
+                    conflito=true;
+                    motivos.add("conflito de horário");
+                }
+                if(!motivos.isEmpty()) erros.add(data+": "+String.join(", ",motivos));
+                ocorrencias.add(p);
+            }
+            if(regra || conflito) throw new Falha(regra?422:409,String.join(" | ",erros));
+            var grupo=recorrente?UUID.randomUUID().toString():null;
+            var status=aluno?Status.PENDENTE:Status.CONFIRMADA;
+            List<Reserva> criadas=new ArrayList<>();
+            for(var p:ocorrencias) criadas.add(reservas.inserir(c,new Reserva(0,autor.id(),p,status,grupo)));
+            return criadas;
         });
     }
 
