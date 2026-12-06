@@ -52,6 +52,32 @@ public final class LabService {
         return new Sessao(usuario.id(),usuario.nome(),usuario.perfil());
     }
 
+    public static void admin(Sessao autor) {
+        if(autor==null || autor.perfil()!=Perfil.ADMIN) throw new Falha(403,"Acesso restrito ao administrador");
+    }
+
+    public List<Laboratorio> laboratorios() { return executar(false,labs::todos); }
+
+    public Laboratorio salvar(Sessao autor,Laboratorio lab) {
+        admin(autor);
+        validar(new LaboratorioValidator().validar(lab));
+        return executar(true,c->{
+            if(lab.id()!=0 && labs.porId(c,lab.id(),true)==null) throw new Falha(404,"Laboratório não encontrado");
+            return labs.salvar(c,lab);
+        });
+    }
+
+    public List<Reserva> agenda(long lab,LocalDate inicio) {
+        return executar(false,c->{
+            if(labs.porId(c,lab,false)==null) throw new Falha(404,"Laboratório não encontrado");
+            return reservas.agenda(c,lab,inicio,inicio.plusDays(6));
+        });
+    }
+
+    public List<Reserva> listar(Sessao autor,boolean minhas,String status,Long lab) {
+        return executar(false,c->reservas.listar(c,minhas || autor.perfil()!=Perfil.ADMIN?autor.id():null,status,lab));
+    }
+
     public List<Reserva> reservar(Sessao autor,Pedido pedido,int semanas,boolean recorrente) {
         if(recorrente && autor.perfil()==Perfil.ALUNO) throw new Falha(403,"Recorrência restrita a professor e administrador");
         if(recorrente && (semanas<2 || semanas>8)) throw new Falha(422,"Use de 2 a 8 semanas");
@@ -93,6 +119,12 @@ public final class LabService {
             for(var p:ocorrencias) criadas.add(reservas.inserir(c,new Reserva(0,autor.id(),p,status,grupo)));
             return criadas;
         });
+    }
+
+    public boolean podeCancelar(Sessao autor,Reserva r) {
+        if(r.status()!=Status.PENDENTE && r.status()!=Status.CONFIRMADA) return false;
+        return autor.perfil()==Perfil.ADMIN || (autor.id()==r.usuarioId() &&
+                !LocalDateTime.now(relogio).isAfter(LocalDateTime.of(r.pedido().data(),r.pedido().inicio()).minusHours(1)));
     }
 
     public void mudar(Sessao autor,long id,Status destino) {
