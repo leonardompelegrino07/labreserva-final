@@ -60,12 +60,17 @@ public final class Paginas {
     @WebServlet({"/login","/logout"})
     public static final class Login extends Pagina {
         protected String tela() { return "login"; }
+        protected void carregar(HttpServletRequest q,HttpServletResponse r) {
+            q.setAttribute("email",URLDecoder.decode(Web.cookie(q,"email"),StandardCharsets.UTF_8));
+        }
         protected String destino(HttpServletRequest q) { return q.getServletPath().equals("/logout")?"/login":"/agenda"; }
         protected String gravar(HttpServletRequest q,HttpServletResponse r) {
             if(q.getServletPath().equals("/logout")) { Web.sair(q); return null; }
             String email=q.getParameter("email");
             var u=Web.service(q).login(email,q.getParameter("senha"));
             Web.entrar(q,u);
+            boolean lembrar=q.getParameter("lembrar")!=null;
+            Web.cookie(q,r,"email",lembrar?URLEncoder.encode(email,StandardCharsets.UTF_8):"",lembrar?2592000:0);
             return "Sessão iniciada.";
         }
     }
