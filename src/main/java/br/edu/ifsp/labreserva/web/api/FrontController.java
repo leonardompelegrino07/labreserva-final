@@ -56,7 +56,15 @@ public final class FrontController extends HttpServlet {
         throw new Falha(conhecido?405:404,conhecido?"Método não permitido":"Rota não encontrada");
     }
     @Override protected void service(HttpServletRequest q,HttpServletResponse r) throws IOException {
-        Saida saida=despachar(q);
+        Saida saida;
+        try { saida=despachar(q); }
+        catch(Falha e) { saida=new Saida(e.status(),new ApiDto.Erro(e.getMessage())); }
+        catch(JsonParseException | IllegalArgumentException | DateTimeParseException e) {
+            saida=new Saida(400,new ApiDto.Erro("Dados inválidos"));
+        } catch(RuntimeException e) {
+            getServletContext().log("Falha na API",e);
+            saida=new Saida(500,new ApiDto.Erro("Erro interno"));
+        }
         r.setStatus(saida.status());
         if(saida.corpo()!=null) {
             r.setContentType("application/json");
