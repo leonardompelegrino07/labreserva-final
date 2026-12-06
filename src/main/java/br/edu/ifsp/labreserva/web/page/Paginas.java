@@ -60,10 +60,17 @@ public final class Paginas {
     @WebServlet({"/login","/logout"})
     public static final class Login extends Pagina {
         protected String tela() { return "login"; }
+        protected void carregar(HttpServletRequest q,HttpServletResponse r) {
+            q.setAttribute("email",URLDecoder.decode(Web.cookie(q,"email"),StandardCharsets.UTF_8));
+        }
         protected String destino(HttpServletRequest q) { return q.getServletPath().equals("/logout")?"/login":"/agenda"; }
         protected String gravar(HttpServletRequest q,HttpServletResponse r) {
+            if(q.getServletPath().equals("/logout")) { Web.sair(q); return null; }
             String email=q.getParameter("email");
             var u=Web.service(q).login(email,q.getParameter("senha"));
+            Web.entrar(q,u);
+            boolean lembrar=q.getParameter("lembrar")!=null;
+            Web.cookie(q,r,"email",lembrar?URLEncoder.encode(email,StandardCharsets.UTF_8):"",lembrar?2592000:0);
             return "Sessão iniciada.";
         }
     }
@@ -77,7 +84,7 @@ public final class Paginas {
             q.setAttribute("labs",labs);
             if(labs.isEmpty()) return;
             String lab=q.getParameter("lab");
-            if(lab==null) lab="";
+            if(lab==null) lab=Web.cookie(q,"lab");
             long id=lab.matches("[0-9]+")?Long.parseLong(lab):labs.get(0).id();
             if(labs.stream().noneMatch(l->l.id()==id)) throw new Falha(404,"Laboratório não encontrado");
             var data=q.getParameter("data");
@@ -101,6 +108,7 @@ public final class Paginas {
                 }
                 linhas.add(Map.of("hora",faixa,"celulas",celulas));
             }
+            Web.cookie(q,r,"lab",Long.toString(id),2592000);
             q.setAttribute("lab",id);
             q.setAttribute("dias",dias);
             q.setAttribute("linhas",linhas);
