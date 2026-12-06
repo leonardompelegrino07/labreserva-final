@@ -45,6 +45,13 @@ public final class LabService {
         }
     }
 
+    public Sessao login(String email,String senha) {
+        var usuario=executar(false,c->usuarios.porEmail(c,email==null?"":email.strip()));
+        if(usuario==null || !Senhas.conferir(senha,usuario.senhaHash()))
+            throw new Falha(401,"E-mail ou senha inválidos");
+        return new Sessao(usuario.id(),usuario.nome(),usuario.perfil());
+    }
+
     public List<Reserva> reservar(Sessao autor,Pedido pedido,int semanas,boolean recorrente) {
         if(recorrente && autor.perfil()==Perfil.ALUNO) throw new Falha(403,"Recorrência restrita a professor e administrador");
         if(recorrente && (semanas<2 || semanas>8)) throw new Falha(422,"Use de 2 a 8 semanas");
