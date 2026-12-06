@@ -58,11 +58,24 @@ public final class LabService {
 
     public List<Laboratorio> laboratorios() { return executar(false,labs::todos); }
 
+    public Laboratorio salvar(Sessao autor,Laboratorio lab) {
+        admin(autor);
+        validar(new LaboratorioValidator().validar(lab));
+        return executar(true,c->{
+            if(lab.id()!=0 && labs.porId(c,lab.id(),true)==null) throw new Falha(404,"Laboratório não encontrado");
+            return labs.salvar(c,lab);
+        });
+    }
+
     public List<Reserva> agenda(long lab,LocalDate inicio) {
         return executar(false,c->{
             if(labs.porId(c,lab,false)==null) throw new Falha(404,"Laboratório não encontrado");
             return reservas.agenda(c,lab,inicio,inicio.plusDays(6));
         });
+    }
+
+    public List<Reserva> listar(Sessao autor,boolean minhas,String status,Long lab) {
+        return executar(false,c->reservas.listar(c,minhas || autor.perfil()!=Perfil.ADMIN?autor.id():null,status,lab));
     }
 
     public List<Reserva> reservar(Sessao autor,Pedido pedido,int semanas,boolean recorrente) {
