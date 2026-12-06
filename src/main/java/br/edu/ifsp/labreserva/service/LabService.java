@@ -88,6 +88,26 @@ public final class LabService {
         });
     }
 
+    public void mudar(Sessao autor,long id,Status destino) {
+        if(destino!=Status.CANCELADA) admin(autor);
+        executar(true,c->{
+            var original=reservas.porId(c,id,false);
+            if(original==null) throw new Falha(404,"Reserva não encontrada");
+            labs.porId(c,original.pedido().laboratorioId(),true);
+            var r=reservas.porId(c,id,true);
+            if(destino==Status.CANCELADA) {
+                if(autor.perfil()!=Perfil.ADMIN && r.usuarioId()!=autor.id()) throw new Falha(403,"Reserva de outro usuário");
+                if(!podeCancelar(autor,r)) throw new Falha(422,"Cancelamento indisponível");
+            } else {
+                if(r.status()!=Status.PENDENTE) throw new Falha(404,"Reserva pendente não encontrada");
+                if(destino==Status.CONFIRMADA && reservas.conflito(c,r.pedido(),id,true))
+                    throw new Falha(409,"Conflito com reserva confirmada");
+            }
+            reservas.mudarStatus(c,id,destino);
+            return null;
+        });
+    }
+
     private static void validar(List<String> erros) {
         if(!erros.isEmpty()) throw new Falha(400,String.join(" | ",erros));
     }

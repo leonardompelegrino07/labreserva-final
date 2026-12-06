@@ -66,4 +66,12 @@ public final class ReservaDAO {
             }
         }
     }
+
+    public void mudarStatus(Connection c,long id,Status status) throws SQLException {
+        try(var p=c.prepareStatement("UPDATE reservas SET status=? WHERE id=?")) {
+            p.setString(1,status.name());
+            p.setLong(2,id);
+            p.executeUpdate();
+        }
+    }
 }
