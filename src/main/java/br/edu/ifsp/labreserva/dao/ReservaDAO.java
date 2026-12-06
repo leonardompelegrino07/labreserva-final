@@ -30,4 +30,26 @@ public final class ReservaDAO {
                 "SELECT * FROM reservas WHERE id=?",id);
         return lista.isEmpty()?null:lista.get(0);
     }
+
+    public List<Reserva> agenda(Connection c,long lab,LocalDate de,LocalDate ate) throws SQLException {
+        return buscar(c,"SELECT * FROM reservas WHERE laboratorio_id=? AND data BETWEEN ? AND ? AND status IN ('PENDENTE','CONFIRMADA') ORDER BY data,hora_inicio",lab,de,ate);
+    }
+
+    public List<Reserva> listar(Connection c,Long usuario,String status,Long lab) throws SQLException {
+        return buscar(c,"SELECT * FROM reservas WHERE (? IS NULL OR usuario_id=?) AND (? IS NULL OR status=?) AND (? IS NULL OR laboratorio_id=?) ORDER BY data,hora_inicio",
+                usuario,usuario,status,status,lab,lab);
+    }
+
+    public boolean conflito(Connection c,Pedido p,long ignorar,boolean apenasConfirmadas) throws SQLException {
+        return !buscar(c,"SELECT * FROM reservas WHERE laboratorio_id=? AND data=? AND hora_inicio<? AND hora_fim>? AND id<>? AND (status='CONFIRMADA' OR (?=FALSE AND status='PENDENTE')) FOR UPDATE",
+                p.laboratorioId(),p.data(),p.fim(),p.inicio(),ignorar,apenasConfirmadas).isEmpty();
+    }
+
+    public int futuras(Connection c,long usuario,LocalDateTime agora) throws SQLException {
+        try(var p=c.prepareStatement("SELECT COUNT(*) FROM reservas WHERE usuario_id=? AND TIMESTAMP(data,hora_inicio)>? AND status IN ('PENDENTE','CONFIRMADA')")) {
+            p.setLong(1,usuario);
+            p.setObject(2,agora);
+            try(var r=p.executeQuery()) { r.next(); return r.getInt(1); }
+        }
+    }
 }
