@@ -26,6 +26,20 @@ public final class Filtros {
             else resp.sendRedirect(req.getContextPath()+"/login");
         }
     }
+    public static final class Autorizacao implements Filter {
+        public void doFilter(ServletRequest q,ServletResponse r,FilterChain chain) throws IOException,ServletException {
+            var req=(HttpServletRequest)q;
+            var resp=(HttpServletResponse)r;
+            String p=caminho(req);
+            boolean api=p.equals("/api/dashboard") || p.matches("/api/reservas/[^/]+/(aprovar|recusar)")
+                    || (p.matches("/api/laboratorios(/[^/]+)?") && !req.getMethod().equals("GET"));
+            var usuario=Web.usuario(req);
+            if((p.startsWith("/admin/") || api) && (usuario==null || usuario.perfil()!=Perfil.ADMIN)) {
+                if(api) erro(resp,403,"Acesso restrito ao administrador");
+                else resp.sendError(403);
+            } else chain.doFilter(q,r);
+        }
+    }
     private static String caminho(HttpServletRequest q) { return q.getServletPath()+(q.getPathInfo()==null?"":q.getPathInfo()); }
     private static void erro(HttpServletResponse r,int status,String texto) throws IOException {
         r.setStatus(status);
