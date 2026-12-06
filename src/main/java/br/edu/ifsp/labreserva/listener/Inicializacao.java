@@ -1,7 +1,8 @@
 package br.edu.ifsp.labreserva.listener;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import java.sql.DriverManager;
+import javax.naming.InitialContext;
+import javax.sql.DataSource;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import br.edu.ifsp.labreserva.service.LabService;
@@ -11,9 +12,9 @@ public final class Inicializacao implements ServletContextListener, HttpSessionL
         var ctx=e.getServletContext();
         ctx.setAttribute("online",new AtomicInteger());
         try {
-            LabService.Conexao fonte=()->DriverManager.getConnection("jdbc:mysql://localhost:3306/labreserva","labreserva",System.getProperty("labreserva.db.password"));
-            ctx.setAttribute("service",new LabService(fonte));
-            try(var c=fonte.abrir()) { ctx.log("Banco disponível: "+c.isValid(3)); }
+            var ds=(DataSource) InitialContext.doLookup("java:comp/env/jdbc/LabReservaDB");
+            ctx.setAttribute("service",new LabService(ds));
+            try(var c=ds.getConnection()) { ctx.log("Banco disponível: "+c.isValid(3)); }
         } catch(Exception ex) { ctx.log("Falha ao testar banco de dados",ex); }
     }
     public void contextDestroyed(ServletContextEvent e) { e.getServletContext().log("LabReserva encerrado"); }
