@@ -183,4 +183,10 @@ public final class Paginas {
             return "Laboratório salvo.";
         }
     }
+
+    @WebServlet("/admin/dashboard")
+    public static final class Painel extends Pagina {
+        protected String tela() { return "dashboard"; }
+        protected void carregar(HttpServletRequest q,HttpServletResponse r) { q.setAttribute("dashboard",Dashboard.ler(q)); }
+    }
 }
