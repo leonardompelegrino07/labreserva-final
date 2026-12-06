@@ -43,6 +43,7 @@ public final class FrontController extends HttpServlet {
         rota("POST","/auth/logout",e->{Web.sair(e.q()); return new Saida(204,null);});
         rota("GET","/auth/me",e->new Saida(200,ApiDto.usuario(e.usuario())));
         rota("GET","/laboratorios",e->new Saida(200,e.service().laboratorios().stream().map(ApiDto::lab).toList()));
+        rota("GET","/dashboard",e->new Saida(200,Dashboard.ler(e.q())));
     }
     private Saida despachar(HttpServletRequest q) throws IOException {
         String caminho=Objects.toString(q.getPathInfo(),"/");
