@@ -10,6 +10,12 @@ public final class Web {
     public static LabService service(HttpServletRequest q) {
         return (LabService)q.getServletContext().getAttribute("service");
     }
+    public static void entrar(HttpServletRequest q,Sessao usuario) {
+        q.getSession(true);
+        q.changeSessionId();
+        q.getSession(false).setAttribute("usuario",usuario);
+    }
+    public static void sair(HttpServletRequest q) { q.getSession(false).invalidate(); }
     public static LocalDate segunda(LocalDate data) { return data.minusDays(data.getDayOfWeek().getValue()-1); }
     public static LocalDate hoje() { return LocalDate.now(ZoneId.of("America/Sao_Paulo")); }
 }

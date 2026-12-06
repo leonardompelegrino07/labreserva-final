@@ -8,6 +8,7 @@
   <filter-mapping><filter-name>Autenticacao</filter-name><url-pattern>/*</url-pattern></filter-mapping>
   <filter-mapping><filter-name>Autorizacao</filter-name><url-pattern>/*</url-pattern></filter-mapping>
   <listener><listener-class>br.edu.ifsp.labreserva.listener.Inicializacao</listener-class></listener>
+  <session-config><session-timeout>30</session-timeout><cookie-config><http-only>true</http-only></cookie-config><tracking-mode>COOKIE</tracking-mode></session-config>
   <welcome-file-list><welcome-file>agenda</welcome-file></welcome-file-list>
   <error-page><error-code>403</error-code><location>/WEB-INF/jsp/erro403.jsp</location></error-page>
   <error-page><error-code>404</error-code><location>/WEB-INF/jsp/erro404.jsp</location></error-page>

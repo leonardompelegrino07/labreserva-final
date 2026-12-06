@@ -62,8 +62,10 @@ public final class Paginas {
         protected String tela() { return "login"; }
         protected String destino(HttpServletRequest q) { return q.getServletPath().equals("/logout")?"/login":"/agenda"; }
         protected String gravar(HttpServletRequest q,HttpServletResponse r) {
+            if(q.getServletPath().equals("/logout")) { Web.sair(q); return null; }
             String email=q.getParameter("email");
             var u=Web.service(q).login(email,q.getParameter("senha"));
+            Web.entrar(q,u);
             return "Sessão iniciada.";
         }
     }
