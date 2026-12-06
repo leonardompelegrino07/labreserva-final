@@ -10,5 +10,10 @@ public final class ApiDto {
     public record PedidoDto(long laboratorioId,String data,String inicio,String fim,int participantes,String finalidade,int semanas) {}
     public record ReservaDto(long id,long usuarioId,long laboratorioId,String data,String inicio,String fim,
                              int participantes,String finalidade,String status,String grupoRecorrencia) {}
+    public record Faixa(String data,String inicio,String fim) {}
     public record Erro(String erro) {}
+    public static Faixa faixa(Reserva r) {
+        var p=r.pedido();
+        return new Faixa(p.data().toString(),p.inicio().toString(),p.fim().toString());
+    }
 }
