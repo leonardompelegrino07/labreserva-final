@@ -24,4 +24,22 @@ public final class LaboratorioDAO {
             return lista;
         }
     }
+    public Laboratorio salvar(Connection c,Laboratorio l) throws SQLException {
+        String sql=l.id()==0 ? "INSERT INTO laboratorios(codigo,nome,capacidade,recursos,ativo) VALUES(?,?,?,?,?)" :
+                "UPDATE laboratorios SET codigo=?,nome=?,capacidade=?,recursos=?,ativo=? WHERE id=?";
+        try(var p=c.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS)) {
+            p.setString(1,l.codigo());
+            p.setString(2,l.nome());
+            p.setInt(3,l.capacidade());
+            p.setString(4,l.recursos());
+            p.setBoolean(5,l.ativo());
+            if(l.id()!=0) p.setLong(6,l.id());
+            p.executeUpdate();
+            if(l.id()!=0) return l;
+            try(var r=p.getGeneratedKeys()) {
+                if(!r.next()) throw new SQLException("ID de laboratório ausente");
+                return new Laboratorio(r.getLong(1),l.codigo(),l.nome(),l.capacidade(),l.recursos(),l.ativo());
+            }
+        }
+    }
 }

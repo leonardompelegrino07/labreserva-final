@@ -22,4 +22,19 @@ public final class UsuarioDAO {
             }
         }
     }
+
+    public Usuario inserir(Connection c, Usuario u) throws SQLException {
+        try(var p=c.prepareStatement("INSERT INTO usuarios(nome,email,senha_hash,perfil) VALUES(?,?,?,?)",
+                Statement.RETURN_GENERATED_KEYS)) {
+            p.setString(1,u.nome());
+            p.setString(2,u.email());
+            p.setString(3,u.senhaHash());
+            p.setString(4,u.perfil().name());
+            p.executeUpdate();
+            try(var r=p.getGeneratedKeys()) {
+                if(!r.next()) throw new SQLException("ID de usuário ausente");
+                return new Usuario(r.getLong(1),u.nome(),u.email(),u.senhaHash(),u.perfil());
+            }
+        }
+    }
 }

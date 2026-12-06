@@ -52,4 +52,18 @@ public final class ReservaDAO {
             try(var r=p.executeQuery()) { r.next(); return r.getInt(1); }
         }
     }
+
+    public Reserva inserir(Connection c,Reserva r) throws SQLException {
+        var pedido=r.pedido();
+        try(var p=c.prepareStatement("INSERT INTO reservas(laboratorio_id,usuario_id,data,hora_inicio,hora_fim,participantes,finalidade,status,grupo_recorrencia) VALUES(?,?,?,?,?,?,?,?,?)",Statement.RETURN_GENERATED_KEYS)) {
+            Object[] valores={pedido.laboratorioId(),r.usuarioId(),pedido.data(),pedido.inicio(),pedido.fim(),
+                    pedido.participantes(),pedido.finalidade(),r.status().name(),r.grupo()};
+            for(int i=0;i<valores.length;i++) p.setObject(i+1,valores[i]);
+            p.executeUpdate();
+            try(var ids=p.getGeneratedKeys()) {
+                if(!ids.next()) throw new SQLException("ID de reserva ausente");
+                return new Reserva(ids.getLong(1),r.usuarioId(),pedido,r.status(),r.grupo());
+            }
+        }
+    }
 }
