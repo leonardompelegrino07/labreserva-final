@@ -84,7 +84,7 @@ public final class Paginas {
             q.setAttribute("labs",labs);
             if(labs.isEmpty()) return;
             String lab=q.getParameter("lab");
-            if(lab==null) lab="";
+            if(lab==null) lab=Web.cookie(q,"lab");
             long id=lab.matches("[0-9]+")?Long.parseLong(lab):labs.get(0).id();
             if(labs.stream().noneMatch(l->l.id()==id)) throw new Falha(404,"Laboratório não encontrado");
             var data=q.getParameter("data");
@@ -108,6 +108,7 @@ public final class Paginas {
                 }
                 linhas.add(Map.of("hora",faixa,"celulas",celulas));
             }
+            Web.cookie(q,r,"lab",Long.toString(id),2592000);
             q.setAttribute("lab",id);
             q.setAttribute("dias",dias);
             q.setAttribute("linhas",linhas);
