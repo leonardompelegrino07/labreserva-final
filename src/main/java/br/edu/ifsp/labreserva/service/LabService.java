@@ -52,6 +52,10 @@ public final class LabService {
         return new Sessao(usuario.id(),usuario.nome(),usuario.perfil());
     }
 
+    public static void admin(Sessao autor) {
+        if(autor==null || autor.perfil()!=Perfil.ADMIN) throw new Falha(403,"Acesso restrito ao administrador");
+    }
+
     public List<Laboratorio> laboratorios() { return executar(false,labs::todos); }
 
     public List<Reserva> agenda(long lab,LocalDate inicio) {
@@ -102,6 +106,12 @@ public final class LabService {
             for(var p:ocorrencias) criadas.add(reservas.inserir(c,new Reserva(0,autor.id(),p,status,grupo)));
             return criadas;
         });
+    }
+
+    public boolean podeCancelar(Sessao autor,Reserva r) {
+        if(r.status()!=Status.PENDENTE && r.status()!=Status.CONFIRMADA) return false;
+        return autor.perfil()==Perfil.ADMIN || (autor.id()==r.usuarioId() &&
+                !LocalDateTime.now(relogio).isAfter(LocalDateTime.of(r.pedido().data(),r.pedido().inicio()).minusHours(1)));
     }
 
     public void mudar(Sessao autor,long id,Status destino) {
