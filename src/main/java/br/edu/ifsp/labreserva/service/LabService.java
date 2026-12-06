@@ -52,6 +52,15 @@ public final class LabService {
         return new Sessao(usuario.id(),usuario.nome(),usuario.perfil());
     }
 
+    public List<Laboratorio> laboratorios() { return executar(false,labs::todos); }
+
+    public List<Reserva> agenda(long lab,LocalDate inicio) {
+        return executar(false,c->{
+            if(labs.porId(c,lab,false)==null) throw new Falha(404,"Laboratório não encontrado");
+            return reservas.agenda(c,lab,inicio,inicio.plusDays(6));
+        });
+    }
+
     public List<Reserva> reservar(Sessao autor,Pedido pedido,int semanas,boolean recorrente) {
         if(recorrente && autor.perfil()==Perfil.ALUNO) throw new Falha(403,"Recorrência restrita a professor e administrador");
         if(recorrente && (semanas<2 || semanas>8)) throw new Falha(422,"Use de 2 a 8 semanas");
