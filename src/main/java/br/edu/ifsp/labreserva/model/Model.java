@@ -8,6 +8,7 @@ public final class Model {
     public enum Perfil { ALUNO, PROFESSOR, ADMIN }
     public enum Status { PENDENTE, CONFIRMADA, RECUSADA, CANCELADA }
     public record Usuario(long id, String nome, String email, String senhaHash, Perfil perfil) {}
+    public record Sessao(long id, String nome, Perfil perfil) {}
     public record Laboratorio(long id, String codigo, String nome, int capacidade, String recursos, boolean ativo) {}
     public record Pedido(long laboratorioId, LocalDate data, LocalTime inicio, LocalTime fim,
                          int participantes, String finalidade) {}

@@ -10,6 +10,10 @@ public final class Web {
     public static LabService service(HttpServletRequest q) {
         return (LabService)q.getServletContext().getAttribute("service");
     }
+    public static Sessao usuario(HttpServletRequest q) {
+        var sessao=q.getSession(false);
+        return sessao==null?null:(Sessao)sessao.getAttribute("usuario");
+    }
     public static void entrar(HttpServletRequest q,Sessao usuario) {
         q.getSession(true);
         q.changeSessionId();
