@@ -16,7 +16,19 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 401\", () =\u003e pm.response.to.have.status(401));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Senha inválida",
@@ -38,7 +50,19 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 401\", () =\u003e pm.response.to.have.status(401));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Entrar como aluno",
@@ -77,6 +101,15 @@
                                                                                     "pm.collectionVariables.set(\"diaPassado\", iso(dia));"
                                                                                 ]
                                                                    }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
                                                     }
                                                 ]
                                   },
@@ -88,7 +121,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   }
                               ]
                  },
@@ -115,7 +159,20 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 201\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.collectionVariables.set(\"reserva\", pm.response.json().id);",
+                                                                                    "pm.test(\"Pendente\", () =\u003e pm.expect(pm.response.json().status).to.eql(\"PENDENTE\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Faixa em conflito",
@@ -137,7 +194,19 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 409\", () =\u003e pm.response.to.have.status(409));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Dados inválidos",
@@ -159,7 +228,19 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 400\", () =\u003e pm.response.to.have.status(400));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Data fora da antecedência",
@@ -181,7 +262,19 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 422\", () =\u003e pm.response.to.have.status(422));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Recorrência restrita",
@@ -203,7 +296,19 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 403\", () =\u003e pm.response.to.have.status(403));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Minhas reservas",
@@ -213,7 +318,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Painel restrito",
@@ -223,7 +339,19 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 403\", () =\u003e pm.response.to.have.status(403));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Sair como aluno",
@@ -233,7 +361,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.response.to.have.status(204));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   }
                               ]
                  },
@@ -260,7 +399,18 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Aprovar reserva",
@@ -270,7 +420,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.response.to.have.status(204));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Consultar pendentes",
@@ -280,7 +441,20 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "const pendentes = pm.response.json();",
+                                                                                    "if (pendentes.length) pm.collectionVariables.set(\"pendente\",pendentes[0].id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Recusar pendente da base",
@@ -290,7 +464,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.response.to.have.status(204));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Cancelar reserva",
@@ -300,7 +485,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.response.to.have.status(204));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Reserva inexistente",
@@ -310,7 +506,19 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 404\", () =\u003e pm.response.to.have.status(404));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Criar recorrência",
@@ -332,7 +540,19 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 201\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.test(\"Duas ocorrências\", () =\u003e pm.expect(pm.response.json()).to.have.lengthOf(2));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Dashboard",
@@ -342,7 +562,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   }
                               ]
                  },
@@ -357,7 +588,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Cadastrar",
@@ -379,7 +621,19 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 201\", () =\u003e pm.response.to.have.status(201));",
+                                                                                    "pm.collectionVariables.set(\"labCriado\", pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Editar",
@@ -401,7 +655,18 @@
                                                                                            }
                                                                                }
                                                                }
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Sair como admin",
@@ -411,7 +676,18 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.response.to.have.status(204));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   }
                               ]
                  },
@@ -426,7 +702,19 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\"Agenda preserva privacidade\", () =\u003e pm.response.json().forEach(faixa =\u003e pm.expect(faixa).to.have.all.keys(\"data\",\"inicio\",\"fim\")));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   },
                                   {
                                       "name":  "Laboratório inexistente",
@@ -436,7 +724,19 @@
                                                       "header":  [
 
                                                                  ]
-                                                  }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 404\", () =\u003e pm.response.to.have.status(404));",
+                                                                                    "pm.test(\"Erro JSON\", () =\u003e pm.expect(pm.response.json().erro).to.be.a(\"string\"));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
                                   }
                               ]
                  }
