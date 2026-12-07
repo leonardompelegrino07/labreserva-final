@@ -43,6 +43,20 @@ public final class FrontController extends HttpServlet {
         rota("POST","/auth/logout",e->{Web.sair(e.q()); return new Saida(204,null);});
         rota("GET","/auth/me",e->new Saida(200,ApiDto.usuario(e.usuario())));
         rota("GET","/laboratorios",e->new Saida(200,e.service().laboratorios().stream().map(ApiDto::lab).toList()));
+        rota("POST","/laboratorios",e->salvarLab(e,0));
+        rota("PUT","/laboratorios/([0-9]+)",e->salvarLab(e,e.id()));
+        rota("GET","/reservas",e->{
+            String status=e.q().getParameter("status");
+            String lab=e.q().getParameter("lab");
+            if(status!=null) Status.valueOf(status);
+            return new Saida(200,e.service().listar(e.usuario(),false,status,lab==null?null:Long.valueOf(lab))
+                    .stream().map(ApiDto::reserva).toList());
+        });
+        rota("POST","/reservas",e->reservar(e,false));
+        rota("POST","/reservas/recorrentes",e->reservar(e,true));
+        rota("DELETE","/reservas/([0-9]+)",e->mudar(e,Status.CANCELADA));
+        rota("PATCH","/reservas/([0-9]+)/aprovar",e->mudar(e,Status.CONFIRMADA));
+        rota("PATCH","/reservas/([0-9]+)/recusar",e->mudar(e,Status.RECUSADA));
         rota("GET","/publico/agenda",e->{
             String codigo=e.q().getParameter("lab");
             var lab=e.service().laboratorios().stream().filter(l->l.codigo().equals(codigo)).findFirst()
@@ -52,6 +66,22 @@ public final class FrontController extends HttpServlet {
                     .stream().map(ApiDto::faixa).toList());
         });
         rota("GET","/dashboard",e->new Saida(200,Dashboard.ler(e.q())));
+    }
+    private Saida salvarLab(Entrada e,long id) throws IOException {
+        var lab=e.service().salvar(e.usuario(),ApiDto.entidade(id,e.corpo(ApiDto.Lab.class)));
+        return new Saida(id==0?201:200,ApiDto.lab(lab));
+    }
+    private Saida reservar(Entrada e,boolean recorrente) throws IOException {
+        var p=e.corpo(ApiDto.PedidoDto.class);
+        var pedido=new Pedido(p.laboratorioId(),p.data()==null?null:LocalDate.parse(p.data()),
+                p.inicio()==null?null:LocalTime.parse(p.inicio()),p.fim()==null?null:LocalTime.parse(p.fim()),
+                p.participantes(),p.finalidade());
+        var criadas=e.service().reservar(e.usuario(),pedido,p.semanas(),recorrente);
+        return new Saida(201,recorrente?criadas.stream().map(ApiDto::reserva).toList():ApiDto.reserva(criadas.get(0)));
+    }
+    private Saida mudar(Entrada e,Status destino) {
+        e.service().mudar(e.usuario(),e.id(),destino);
+        return new Saida(204,null);
     }
     private Saida despachar(HttpServletRequest q) throws IOException {
         String caminho=Objects.toString(q.getPathInfo(),"/");
