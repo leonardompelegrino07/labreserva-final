@@ -22,9 +22,7 @@ public final class LabService {
     public LabService(Conexao fonte) { this.fonte=fonte; }
 
     private <T> T executar(boolean transacao, Trabalho<T> operacao) {
-        Connection c=null;
-        try {
-            c=fonte.abrir();
+        try(var c=fonte.abrir()) {
             if(!transacao) return operacao.executar(c);
             c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
             c.setAutoCommit(false);
@@ -40,8 +38,6 @@ public final class LabService {
             throw new Falha(400,"Os dados violam uma restrição do cadastro");
         } catch(SQLException e) {
             throw new IllegalStateException("Falha de persistência",e);
-        } finally {
-            if(c!=null) try { c.close(); } catch(SQLException ignorada) {}
         }
     }
 
